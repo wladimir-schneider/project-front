@@ -1,11 +1,359 @@
 <html>
 <head>
     <title>RPG</title>
+    <link rel="shortcut icon" type="image/x-icon" href="/resources/favicon.ico">
     <script src=https://code.jquery.com/jquery-3.6.0.min.js></script>
     <link href="/css/my.css" rel="stylesheet">
+    <meta charset="UTF-8">
 </head>
 <body>
 <h1>RPG admin panel</h1>
+<h2>Account list:</h2>
+
+<div id="paging-section">
+    Count per page:
+    <select id="page-size-select">
+        <option>3</option>
+        <option>5</option>
+        <option>10</option>
+        <option>20</option>
+    </select>
+</div>
+
+<table id="players-table">
+    <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Title</th>
+        <th>Race</th>
+        <th>Profession</th>
+        <th>Level</th>
+        <th>Birthday</th>
+        <th>Banned</th>
+        <th>Update</th>
+        <th>Delete</th>
+    </tr>
+</table>
+
+<div id="paging-buttons"></div>
+<div id="paging"></div>
+
+<hr>
+
+<h3>Create new account</h3>
+
+<div id="createForm">
+    Name: <input id="name"><br>
+    Title: <input id="title"><br>
+
+    Race:
+    <select id="race">
+        <option>HUMAN</option>
+        <option>DWARF</option>
+        <option>ELF</option>
+        <option>GIANT</option>
+        <option>ORC</option>
+        <option>TROLL</option>
+        <option>HOBBIT</option>
+    </select><br>
+
+    Profession:
+    <select id="profession">
+        <option>WARRIOR</option>
+        <option>ROGUE</option>
+        <option>SORCERER</option>
+        <option>CLERIC</option>
+        <option>PALADIN</option>
+        <option>NAZGUL</option>
+        <option>WARLOCK</option>
+        <option>DRUID</option>
+    </select><br>
+
+    Level: <input type="number" id="level"><br>
+    Birthday: <input type="date" id="birthday"><br>
+    <!--    Banned: <input type="checkbox" id="banned"><br>-->
+    <select id="banned">
+        <option>false</option>
+        <option>true</option>
+    </select><br>
+
+    <button onclick="createAccount()"><img src="img/save_r.png" alt="save" width="47" height="43"></button>
+</div>
+
+<script>
+    let totalPlayers = 0;
+    let currentPage = 1;
+    let pageSize = 5;
+
+
+    function buildPagingButtons() {
+        const pages = Math.ceil(totalPlayers / pageSize);
+        const div = document.getElementById("paging-buttons");
+        div.innerHTML = "";
+
+        for (let p = 1; p <= pages; p++) {
+            const btn = document.createElement("button");
+            btn.textContent = p;
+
+            btn.onclick = () => {
+                currentPage = p;
+                loadPlayers();
+
+                div.appendChild(btn);
+            }
+        }
+    }
+
+
+    function updatePagingAndLoad() {
+        const pageSize = Number(document.getElementById("page-size-select").value);
+
+        $.get("rest/players/count").then(totalCount => {
+            const pageCount = Math.ceil(totalCount / pageSize);
+
+
+            const pagingDiv = document.getElementById("paging");
+            pagingDiv.innerHTML = "";
+
+            for (let i = 1; i <= pageCount; i++) {
+                const btn = document.createElement("button");
+                btn.textContent = i;
+
+                if (i === currentPage) {
+                    btn.style.fontWeight = "bold";
+                }
+
+                btn.addEventListener("click", () => {
+                    currentPage = i;
+                    loadPlayers(currentPage, pageSize);
+                    updatePagingAndLoad();
+                });
+
+                pagingDiv.appendChild(btn);
+            }
+
+            console.log(pageSize);
+            console.log(currentPage);
+
+            loadPlayers(currentPage, pageSize);
+        });
+    }
+
+
+    function loadPlayers(pageNumber, pageSize) {
+
+        const apiPageNumber = pageNumber - 1;
+
+        $.get(`/rest/players?pageNumber=${apiPageNumber}&pageSize=${pageSize}`).then(players => {
+            const table = document.getElementById("players-table");
+
+            while (table.rows.length > 1) {
+                table.deleteRow(1);
+            }
+
+            players.forEach(player => {
+                const row = document.createElement("tr");
+                const row2 = document.createElement("tr");
+                row.setAttribute("id", `p${player.id}`);
+
+                row.innerHTML = `
+                    <td>${player.id}</td>
+                    <td>${player.name}</td>
+                    <td>${player.title}</td>
+                    <td>${player.race}</td>
+                    <td>${player.profession}</td>
+                    <td>${player.level}</td>
+                    <td>${new Date(player.birthday).toLocaleDateString()}</td>
+                    <td>${player.banned}</td>
+<!--                    <td><form action="" method="post"><input type="image" src="img/edit.png" alt="update" width="47" height="43"></form></td>-->
+                    <td><button onclick="editAccount('p${player.id}')"><input type="image" src="img/edit_r.png" alt="update" width="47" height="43"></button></td>
+                    <td><button onclick="deletePlayer(${player.id})"><input type="image" src="img/delete_r.png" alt="delete" width="47" height="43"></button></td>
+<!--                    <td><form action="" method="post"><input type="image" src="img/delete.png" alt="delete" width="47" height="43"></form></td>-->
+                `;
+
+                table.appendChild(row);
+
+                row2.setAttribute("id", `up${player.id}`);
+                row2.style.display = "none";
+
+                row2.innerHTML = `
+                    <td>${player.id}</td>
+                    <td><input id="name_${player.id}" value="${player.name}"></td>
+                    <td><input id="title_${player.id}" value="${player.title}"></td>
+                    <td><select id="race_${player.id}"><option value="${player.race}" disabled selected hidden>${player.race}</option><option>HUMAN</option><option>DWARF</option><option>ELF</option><option>GIANT</option><option>ORC</option><option>TROLL</option><option>HOBBIT</option></select></td>
+                    <td><select id="profession_${player.id}"><option value="${player.profession}" disabled selected hidden>${player.profession}</option><option>WARRIOR</option><option>ROGUE</option><option>SORCERER</option><option>CLERIC</option><option>PALADIN</option><option>NAZGUL</option><option>WARLOCK</option><option>DRUID</option></select></td>
+                    <td>${player.level}</td>
+                    <td>${new Date(player.birthday).toLocaleDateString()}</td>
+                    <td><select id="banned_${player.id}"><option value="${player.banned}" disabled selected hidden>${player.banned}</option><option>false</option><option>true</option></select></td>
+                    <td><button onclick="saveAccount('${player.id}')"><input type="image" src="img/save_r.png" alt="save" width="47" height="43"></button></td>
+                `;
+
+                table.appendChild(row2);
+            });
+        })
+            .catch(err => console.error("Fehler beim laden:", err));
+    }
+
+    // $(document).ready(updatePagingAndLoad);
+    document.getElementById("page-size-select").addEventListener("change", () => {
+        currentPage = 1;
+        updatePagingAndLoad();
+    });
+
+    updatePagingAndLoad();
+
+    function createAccount() {
+        let name = $("#name").val().trim();
+        let title = $("#title").val().trim();
+        let level = $("#level").val();
+        let birthdayValue = $("#birthday").val();
+
+        if (!name || name.length > 12) {
+            alert("Name muss 1–12 Zeichen lang sein");
+            return;
+        }
+
+        if (!title || title.length > 30) {
+            alert("Title muss 1–30 Zeichen lang sein");
+            return;
+        }
+
+        if (!birthdayValue) {
+            alert("Birthday ist erforderlich");
+            return;
+        }
+
+        if (level === "" || level < 0 || level > 100) {
+            alert("Level muss zwischen 0 und 100 liegen");
+            return;
+        }
+
+        let data = {
+            name: name,
+            title: title,
+            race: $("#race").val(),
+            profession: $("#profession").val(),
+            level: Number(level),
+            birthday: new Date(birthdayValue).getTime(),
+            banned: $("#banned").val()
+        };
+
+        $.ajax({
+            url: "/rest/players",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(data),
+            success: function (response) {
+                // response ist das JSON vom Server
+                $("#createForm input").val("");
+                $("#banned").prop("checked", false);
+                updatePagingAndLoad();
+
+                alert(
+                    `Spieler Daten erfolgreich geändert!
+
+                    Status: 200 OK
+
+                    ID: ${response.id}
+                    Name: ${response.name}
+                    Titel: ${response.title}
+                    Rasse: ${response.race}
+                    Beruf: ${response.profession}
+                    Level: ${response.level}
+                    Geburtstag: ${new Date(response.birthday).toLocaleDateString()}
+                    Gesperrt: ${response.banned ? "Ja" : "Nein"}`
+                );
+            },
+            error: function (err) {
+                console.error(err);
+                alert("Fehler beim Erstellen des Spielers (400)");
+            }
+        });
+    }
+
+
+    function editAccount(id) {
+        const el = document.getElementById(id);
+        const el2 = document.getElementById('u' + id);
+        if (el) {
+            el.style.display = "none";
+            el2.style.display = "";
+        }
+
+    }
+
+    function saveAccount(playerId) {
+        let name = $("#name_" + playerId).val().trim();
+        let title = $("#title_" + playerId).val().trim();
+        let race = $("#race_" + playerId).val();
+        let profession = $("#profession_" + playerId).val();
+        let banned = $("#banned_" + playerId).val();
+
+        if (!name || name.length > 12) {
+            alert("Name muss 1–12 Zeichen lang sein");
+            return;
+        }
+
+        if (!title || title.length > 30) {
+            alert("Title muss 1–30 Zeichen lang sein");
+            return;
+        }
+        let data = {
+            name: name,
+            title: title,
+            race: $("#race").val(),
+            profession: $("#profession").val(),
+            banned: $("#banned").val()
+        };
+
+        $.ajax({
+            url: "/rest/players/" + playerId,
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(data),
+            success: function (response) {
+                // response ist das JSON vom Server
+                $("#createForm input").val("");
+                $("#banned").prop("checked", false);
+                updatePagingAndLoad();
+
+                alert(
+                    `Spieler Daten erfolgreich geändert!
+
+                    Status: 200 OK
+
+                    ID: ${response.id}
+                    Name: ${response.name}
+                    Titel: ${response.title}
+                    Rasse: ${response.race}
+                    Beruf: ${response.profession}
+                    Level: ${response.level}
+                    Geburtstag: ${new Date(response.birthday).toLocaleDateString()}
+                    Gesperrt: ${response.banned ? "Ja" : "Nein"}`
+                );
+            },
+            error: function (err) {
+                console.error(err);
+                alert("Fehler beim Erstellen des Spielers (400)");
+            }
+        });
+
+
+    }
+
+
+    function deletePlayer(id) {
+        $.ajax({
+            url: "/rest/players/" + id,
+            type: "DELETE",
+            success: function () {
+                updatePagingAndLoad();
+            }
+        });
+    }
+
+
+</script>
 
 </body>
 </html>

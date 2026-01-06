@@ -1,0 +1,39 @@
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 5px;
+}
+
+.page-btn {
+    margin: 2px;
+    cursor: pointer;
+}
+
+.active {
+    font-weight: bold;
+    background: lightgray;
+}
+
+#createForm {
+    display: grid;
+    grid-template-columns: 120px 200px;
+    gap: 10px 20px; /* row gap | column gap */
+    align-items: center;
+    margin-top: 15px;
+}
+
+#createForm input,
+#createForm select {
+    padding: 5px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#createForm input[type="checkbox"] {
+    width: auto;
+}
+
+
