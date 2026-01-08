@@ -73,7 +73,6 @@
 
     Level: <input type="number" id="level"><br>
     Birthday: <input type="date" id="birthday"><br>
-    <!--    Banned: <input type="checkbox" id="banned"><br>-->
     <select id="banned">
         <option>false</option>
         <option>true</option>
@@ -167,10 +166,8 @@
                     <td>${player.level}</td>
                     <td>${new Date(player.birthday).toLocaleDateString()}</td>
                     <td>${player.banned}</td>
-<!--                    <td><form action="" method="post"><input type="image" src="img/edit.png" alt="update" width="47" height="43"></form></td>-->
                     <td><button onclick="editAccount('p${player.id}')"><input type="image" src="img/edit_r.png" alt="update" width="47" height="43"></button></td>
                     <td><button onclick="deletePlayer(${player.id})"><input type="image" src="img/delete_r.png" alt="delete" width="47" height="43"></button></td>
-<!--                    <td><form action="" method="post"><input type="image" src="img/delete.png" alt="delete" width="47" height="43"></form></td>-->
                 `;
 
                 table.appendChild(row);
@@ -193,7 +190,7 @@
                 table.appendChild(row2);
             });
         })
-            .catch(err => console.error("Fehler beim laden:", err));
+            .catch(err => console.error("Error loading:", err));
     }
 
     // $(document).ready(updatePagingAndLoad);
@@ -211,22 +208,22 @@
         let birthdayValue = $("#birthday").val();
 
         if (!name || name.length > 12) {
-            alert("Name muss 1–12 Zeichen lang sein");
+            alert("The name must be 1–12 characters long");
             return;
         }
 
         if (!title || title.length > 30) {
-            alert("Title muss 1–30 Zeichen lang sein");
+            alert("The title must be 1–30 characters long");
             return;
         }
 
         if (!birthdayValue) {
-            alert("Birthday ist erforderlich");
+            alert("Birthday is required");
             return;
         }
 
         if (level === "" || level < 0 || level > 100) {
-            alert("Level muss zwischen 0 und 100 liegen");
+            alert("Level must be between 0 and 100");
             return;
         }
 
@@ -252,23 +249,23 @@
                 updatePagingAndLoad();
 
                 alert(
-                    `Spieler Daten erfolgreich geändert!
+                    `Player data successfully changed!
 
                     Status: 200 OK
 
                     ID: ${response.id}
                     Name: ${response.name}
                     Titel: ${response.title}
-                    Rasse: ${response.race}
-                    Beruf: ${response.profession}
+                    Race: ${response.race}
+                    Profession: ${response.profession}
                     Level: ${response.level}
-                    Geburtstag: ${new Date(response.birthday).toLocaleDateString()}
-                    Gesperrt: ${response.banned ? "Ja" : "Nein"}`
+                    Birthday: ${new Date(response.birthday).toLocaleDateString()}
+                    Banned: ${response.banned ? "Yes" : "No"}`
                 );
             },
             error: function (err) {
                 console.error(err);
-                alert("Fehler beim Erstellen des Spielers (400)");
+                alert("Error creating player (400)");
             }
         });
     }
@@ -292,12 +289,12 @@
         let banned = $("#banned_" + playerId).val();
 
         if (!name || name.length > 12) {
-            alert("Name muss 1–12 Zeichen lang sein");
+            alert("The name must be 1–12 characters long");
             return;
         }
 
         if (!title || title.length > 30) {
-            alert("Title muss 1–30 Zeichen lang sein");
+            alert("The name must be 1–12 characters long");
             return;
         }
         let data = {
@@ -320,23 +317,23 @@
                 updatePagingAndLoad();
 
                 alert(
-                    `Spieler Daten erfolgreich geändert!
+                    `Player data successfully changed!
 
                     Status: 200 OK
 
                     ID: ${response.id}
                     Name: ${response.name}
                     Titel: ${response.title}
-                    Rasse: ${response.race}
-                    Beruf: ${response.profession}
+                    Race: ${response.race}
+                    Profession: ${response.profession}
                     Level: ${response.level}
-                    Geburtstag: ${new Date(response.birthday).toLocaleDateString()}
-                    Gesperrt: ${response.banned ? "Ja" : "Nein"}`
+                    Birthday: ${new Date(response.birthday).toLocaleDateString()}
+                    Banned: ${response.banned ? "Yes" : "No"}`
                 );
             },
             error: function (err) {
                 console.error(err);
-                alert("Fehler beim Erstellen des Spielers (400)");
+                alert("Error creating player (400)");
             }
         });
 
