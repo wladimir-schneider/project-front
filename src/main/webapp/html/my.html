@@ -3,9 +3,9 @@
 <html lang="en">
 <head>
     <title>RPG</title>
-    <link rel="shortcut icon" type="image/x-icon" href="/resources/favicon.ico">
+    <link rel="shortcut icon" type="image/x-icon" href="resources/favicon.ico">
     <script src=https://code.jquery.com/jquery-3.6.0.min.js></script>
-    <link href="/css/my.css" rel="stylesheet">
+    <link href="css/my.css" rel="stylesheet">
     <meta charset="UTF-8">
 </head>
 <body>
@@ -142,7 +142,7 @@
 
         const apiPageNumber = pageNumber - 1;
 
-        $.get(`/rest/players?pageNumber=${apiPageNumber}&pageSize=${pageSize}`).then(players => {
+        $.get(`rest/players?pageNumber=${apiPageNumber}&pageSize=${pageSize}`).then(players => {
             const table = document.getElementById("players-table");
 
             while (table.rows.length > 1) {
@@ -235,7 +235,7 @@
         };
 
         $.ajax({
-            url: "/rest/players",
+            url: "rest/players",
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify(data),
@@ -246,7 +246,7 @@
                 updatePagingAndLoad();
 
                 alert(
-                    `Player data successfully changed!
+                    `Account successfully created!
 
                     Status: 200 OK
 
@@ -303,7 +303,7 @@
         };
 
         $.ajax({
-            url: "/rest/players/" + playerId,
+            url: "rest/players/" + playerId,
             type: "POST",
             contentType: "application/json",
             data: JSON.stringify(data),
@@ -340,7 +340,7 @@
 
     function deletePlayer(id) {
         $.ajax({
-            url: "/rest/players/" + id,
+            url: "rest/players/" + id,
             type: "DELETE",
             success: function () {
                 updatePagingAndLoad();
